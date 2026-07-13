@@ -1,72 +1,48 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        background: "#09090B",
-        surface: "#111113",
-        card: "#111113",
-        "surface-low": "#0c0c0e",
-        "surface-bright": "#1a1a1e",
-        muted: "#A1A1AA",
-        subtle: "#71717A",
-        line: "rgba(255,255,255,0.08)",
-        violet: {
-          DEFAULT: "#7C3AED",
-          light: "#A78BFA",
-          soft: "#C4B5FD",
-        },
-        cyan: {
-          DEFAULT: "#22D3EE",
-          light: "#5DE6FF",
+        ink: "#090909",
+        surface: "#111111",
+        raised: "#161616",
+        line: "#202020",
+        "line-soft": "#181818",
+        muted: "#8A8A85",
+        faint: "#5B5B57",
+        accent: {
+          DEFAULT: "#10E39B",
+          dim: "#0BA875",
         },
       },
       fontFamily: {
-        sans: ["Geist", "Inter", "system-ui", "sans-serif"],
+        display: ["'Instrument Serif'", "Georgia", "serif"],
+        sans: ["'Inter Tight'", "Inter", "system-ui", "sans-serif"],
         mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       fontSize: {
-        "display-lg": ["clamp(2.75rem, 7vw, 5rem)", { lineHeight: "1.02", letterSpacing: "-0.04em", fontWeight: "700" }],
-        headline: ["clamp(1.75rem, 4vw, 2.5rem)", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
-      },
-      maxWidth: {
-        container: "1200px",
+        // Editorial display scale — serif, tight leading, optical tracking.
+        d1: ["clamp(3rem, 9vw, 8.5rem)", { lineHeight: "0.93", letterSpacing: "-0.025em" }],
+        d2: ["clamp(2.25rem, 5.6vw, 5rem)", { lineHeight: "0.97", letterSpacing: "-0.02em" }],
+        d3: ["clamp(1.75rem, 3.2vw, 2.875rem)", { lineHeight: "1.05", letterSpacing: "-0.015em" }],
+        lead: ["clamp(1.0625rem, 1.3vw, 1.25rem)", { lineHeight: "1.55", letterSpacing: "-0.011em" }],
+        body: ["0.9375rem", { lineHeight: "1.68", letterSpacing: "-0.005em" }],
+        // Micro labels — mono, uppercase, wide tracking.
+        label: ["0.6875rem", { lineHeight: "1", letterSpacing: "0.16em" }],
+        micro: ["0.625rem", { lineHeight: "1", letterSpacing: "0.18em" }],
       },
       spacing: {
-        section: "120px",
-        gutter: "24px",
+        gutter: "clamp(1.25rem, 4vw, 3.5rem)",
       },
-      borderRadius: {
-        xl: "1rem",
-        "2xl": "1.5rem",
+      maxWidth: {
+        /* Leaves the outer gutter clear for the fixed scroll rail at large sizes. */
+        shell: "1440px",
+        measure: "62ch",
       },
-      keyframes: {
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
-        "blob-1": {
-          "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
-          "33%": { transform: "translate(40px, -60px) scale(1.1)" },
-          "66%": { transform: "translate(-30px, 40px) scale(0.95)" },
-        },
-        "blob-2": {
-          "0%, 100%": { transform: "translate(0px, 0px) scale(1)" },
-          "33%": { transform: "translate(-50px, 30px) scale(1.05)" },
-          "66%": { transform: "translate(30px, -40px) scale(1.1)" },
-        },
-        "pulse-ring": {
-          "0%, 100%": { boxShadow: "0 0 0 0 rgba(124,58,237,0.45)" },
-          "50%": { boxShadow: "0 0 0 9px rgba(124,58,237,0)" },
-        },
-      },
-      animation: {
-        shimmer: "shimmer 3s linear infinite",
-        "blob-1": "blob-1 18s ease-in-out infinite",
-        "blob-2": "blob-2 22s ease-in-out infinite",
-        "pulse-ring": "pulse-ring 2.5s ease-in-out infinite",
+      transitionTimingFunction: {
+        // One expressive curve, used everywhere. Consistency reads as intent.
+        editorial: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

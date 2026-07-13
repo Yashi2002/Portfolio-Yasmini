@@ -1,146 +1,119 @@
-import { FileText, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { RESEARCH } from "../../lib/data";
-import { Section } from "../ui/Section";
-import { Reveal } from "../ui/Reveal";
-import { Button } from "../ui/Button";
-
-/** Stylised Vision Transformer architecture illustration (placeholder). */
-function ViTDiagram() {
-  return (
-    <svg viewBox="0 0 360 240" className="h-auto w-full" role="img" aria-label="Vision Transformer architecture">
-      <defs>
-        <linearGradient id="vit-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#22D3EE" />
-        </linearGradient>
-      </defs>
-      {/* patch grid */}
-      <g opacity="0.9">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <rect
-            key={i}
-            x={16 + (i % 3) * 26}
-            y={70 + Math.floor(i / 3) * 26}
-            width="22"
-            height="22"
-            rx="3"
-            fill="none"
-            stroke="url(#vit-grad)"
-            strokeWidth="1.2"
-          />
-        ))}
-      </g>
-      <text x="50" y="160" fill="#A1A1AA" fontSize="9" fontFamily="monospace" textAnchor="middle">
-        Patch Embeddings
-      </text>
-
-      {/* arrows */}
-      <line x1="98" y1="96" x2="140" y2="96" stroke="url(#vit-grad)" strokeWidth="1.4" />
-      <polygon points="140,93 146,96 140,99" fill="#22D3EE" />
-
-      {/* transformer encoder stack */}
-      <g>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <rect
-            key={i}
-            x={152 + i * 4}
-            y={62 + i * 4}
-            width="120"
-            height="68"
-            rx="8"
-            fill="rgba(124,58,237,0.08)"
-            stroke="url(#vit-grad)"
-            strokeWidth="1"
-          />
-        ))}
-        <text x="212" y="100" fill="#fff" fontSize="10" fontFamily="monospace" textAnchor="middle">
-          Transformer
-        </text>
-        <text x="212" y="114" fill="#A1A1AA" fontSize="9" fontFamily="monospace" textAnchor="middle">
-          Encoder ×N
-        </text>
-      </g>
-
-      <line x1="280" y1="96" x2="312" y2="96" stroke="url(#vit-grad)" strokeWidth="1.4" />
-      <polygon points="312,93 318,96 312,99" fill="#22D3EE" />
-
-      {/* MLP head */}
-      <rect x="318" y="76" width="30" height="40" rx="6" fill="url(#vit-grad)" opacity="0.85" />
-      <text x="333" y="132" fill="#A1A1AA" fontSize="8" fontFamily="monospace" textAnchor="middle">
-        MLP
-      </text>
-
-      {/* nodes pulse */}
-      <circle cx="333" cy="96" r="3" fill="#fff">
-        <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
-      </circle>
-    </svg>
-  );
-}
+import { EASE, VIEWPORT } from "../../lib/motion";
+import { SectionHead } from "../ui/SectionHead";
+import { MaskReveal, FadeUp, Rule } from "../ui/Reveal";
 
 export function Research() {
   return (
-    <Section id="research">
-      <Reveal>
-        <div className="overflow-hidden rounded-2xl glass p-8 md:p-12 lg:p-14">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            {/* Text */}
-            <div>
-              <div className="mb-6 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3.5 py-1 font-mono text-xs uppercase tracking-widest text-violet-light">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+    <section id="research" className="relative">
+      <div className="shell">
+        <SectionHead index="03" label="Research" />
+
+        {/* ── The paper ── */}
+        <div className="grid-editorial mt-16 md:mt-24">
+          <div className="col-span-4 md:col-span-3">
+            <FadeUp className="flex flex-col gap-3">
+              <span className="inline-flex w-fit items-center gap-2 border border-accent/30 px-3 py-1.5">
+                <span className="h-1 w-1 animate-pulse bg-accent" />
+                <span className="font-mono text-micro uppercase text-accent">
                   {RESEARCH.status}
                 </span>
-                <span className="label text-subtle">{RESEARCH.venue}</span>
-              </div>
+              </span>
+              <span className="label text-muted">{RESEARCH.venue}</span>
+              <span className="label">{RESEARCH.year}</span>
+            </FadeUp>
+          </div>
 
-              <h2 className="font-sans text-2xl font-semibold leading-tight tracking-tight text-white md:text-3xl">
-                {RESEARCH.title}
-              </h2>
+          <div className="col-span-4 md:col-span-9">
+            <h3 className="display text-d2 text-white">
+              <MaskReveal>Nepali Sign Language</MaskReveal>
+              <MaskReveal delay={0.08}>
+                <span className="italic">detection</span> & spelling,
+              </MaskReveal>
+              <MaskReveal delay={0.16}>using deep learning.</MaskReveal>
+            </h3>
 
-              <p className="mt-6 text-base leading-relaxed text-muted">{RESEARCH.summary}</p>
-
-              <div className="mt-8 flex flex-wrap gap-2.5">
-                {RESEARCH.highlights.map((h) => (
-                  <span
-                    key={h}
-                    className="rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/80"
-                  >
-                    {h}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-9">
-                <Button href="#" variant="secondary">
-                  <FileText className="h-4 w-4" />
-                  Read Publication
-                </Button>
-              </div>
-            </div>
-
-            {/* Architecture illustration */}
-            <div className="relative">
-              <div className="rounded-2xl glass-strong p-6">
-                <p className="label mb-4 text-[10px] text-cyan-light">Model Architecture</p>
-                <ViTDiagram />
-                <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">
-                  <div>
-                    <div className="text-2xl font-bold text-violet-light">92.4%</div>
-                    <div className="label text-[10px] text-subtle">Letter Accuracy</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-cyan-light">98%</div>
-                    <div className="label text-[10px] text-subtle">Word Accuracy</div>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute -right-8 -top-8 -z-10 h-40 w-40 rounded-full bg-violet/20 blur-3xl" />
-              <div className="absolute -bottom-8 -left-8 -z-10 h-40 w-40 rounded-full bg-cyan/20 blur-3xl" />
-            </div>
+            <FadeUp delay={0.2} className="mt-10 max-w-measure text-lead text-muted">
+              {RESEARCH.abstract}
+            </FadeUp>
           </div>
         </div>
-      </Reveal>
-    </Section>
+
+        {/* ── Findings. Set as figures, not as cards. ── */}
+        <div className="mt-24 md:mt-32">
+          <Rule />
+          <div className="grid grid-cols-1 md:grid-cols-3">
+            {RESEARCH.findings.map((f, i) => (
+              <motion.div
+                key={f.label}
+                className="border-b border-line py-10 md:border-b-0 md:border-r md:last:border-r-0 md:pr-8 md:[&:not(:first-child)]:pl-8"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT}
+                transition={{ duration: 0.9, ease: EASE, delay: i * 0.1 }}
+              >
+                <p className="display text-d2 text-white">{f.value}</p>
+                <p className="mt-4 text-body text-white">{f.label}</p>
+                <p className="label mt-2 block">{f.note}</p>
+              </motion.div>
+            ))}
+          </div>
+          <Rule />
+        </div>
+
+        {/* ── The pipeline, drawn in type ── */}
+        <Pipeline />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The architecture, as a typographic diagram. No boxes-and-arrows graphic — the
+ * stages are set as a row of numbered entries on a hairline that draws itself
+ * across as you arrive. On narrow screens the same hairline runs vertically.
+ */
+function Pipeline() {
+  return (
+    <div className="pt-24 md:pt-32">
+      <FadeUp className="label mb-12 block text-muted">Architecture — capture to speech</FadeUp>
+
+      <div className="relative">
+        {/* The connecting rail. Horizontal on desktop, vertical on mobile. */}
+        <motion.div
+          className="absolute left-[3px] top-0 hidden h-full w-px origin-top bg-line md:block md:left-0 md:top-[3px] md:h-px md:w-full md:origin-left"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={VIEWPORT}
+          transition={{ duration: 1.6, ease: EASE }}
+        />
+
+        <ol className="grid grid-cols-1 gap-y-10 md:grid-cols-5 md:gap-x-6">
+          {RESEARCH.pipeline.map((s, i) => (
+            <motion.li
+              key={s.stage}
+              className="relative pl-6 md:pl-0 md:pt-8"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.3 + i * 0.12 }}
+            >
+              {/* The node on the rail. */}
+              <motion.span
+                className="absolute left-0 top-1.5 block h-[7px] w-[7px] bg-accent md:top-0"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={VIEWPORT}
+                transition={{ duration: 0.5, ease: EASE, delay: 0.35 + i * 0.12 }}
+              />
+              <p className="font-mono text-micro text-faint">{s.stage}</p>
+              <h4 className="mt-2 display text-d3 text-white">{s.name}</h4>
+              <p className="mt-3 text-body text-muted md:pr-4">{s.detail}</p>
+            </motion.li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }

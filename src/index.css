@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:wght@300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,6 +7,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* Column count is read by both the CSS grid overlay and the layout shell. */
+    --cols: 12;
   }
 
   * {
@@ -14,79 +16,85 @@
     text-rendering: optimizeLegibility;
   }
 
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+  body {
+    @apply bg-ink font-sans text-body text-white antialiased;
+    /* MUST be `clip`, not `hidden`. `overflow-x: hidden` makes body a scroll
+       container, which silently breaks `position: sticky` for every descendant
+       — the pinned case-study plates just scroll away. `clip` contains the same
+       horizontal overflow without creating a scrollport. */
+    overflow-x: clip;
   }
 
-  body {
-    @apply bg-background text-white font-sans antialiased overflow-x-hidden;
-    background-color: #09090b;
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
 
   ::selection {
-    background: rgba(124, 58, 237, 0.35);
-    color: #fff;
+    background: #10e39b;
+    color: #090909;
   }
 
   ::-webkit-scrollbar {
-    width: 9px;
+    width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: #090909;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2a2a30;
-    border-radius: 999px;
+    background: #202020;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #7c3aed;
+    background: #2e2e2e;
+  }
+
+  :focus-visible {
+    outline: 1px solid #10e39b;
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .container-max {
-    @apply mx-auto w-full max-w-container px-5 md:px-gutter;
+  /* The measured page shell. Every section aligns to this — nothing floats free. */
+  .shell {
+    @apply mx-auto w-full max-w-shell px-gutter;
   }
 
-  .glass {
-    background: rgba(17, 17, 19, 0.55);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  /* 12-column editorial grid. Collapses to 4 on small screens. */
+  .grid-editorial {
+    @apply grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6;
   }
 
-  .glass-strong {
-    background: rgba(17, 17, 19, 0.8);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .text-gradient {
-    @apply bg-gradient-to-r from-violet-light to-cyan-light bg-clip-text text-transparent;
-  }
-
-  .label {
-    @apply font-mono text-xs uppercase tracking-[0.25em] text-muted;
-  }
-
-  .timeline-rail {
-    background: linear-gradient(180deg, rgba(63, 63, 70, 0.4) 0%, #7c3aed 50%, #22d3ee 100%);
+  .rule {
+    @apply h-px w-full bg-line;
   }
 }
 
 @layer utilities {
-  .noise-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    opacity: 0.035;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Optical correction: the serif display face sits visually low at large sizes. */
+  .display {
+    @apply font-display font-normal;
+    font-feature-settings: "liga" 1, "kern" 1;
   }
 
-  .shimmer-bg {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
-    background-size: 200% 100%;
+  .label {
+    @apply font-mono text-label uppercase text-faint;
+  }
+
+  /* Hides overflow so a child can translate up from below the baseline. */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    /* Descenders would otherwise be clipped by the mask. */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
   }
 }
 
@@ -97,6 +105,5 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }

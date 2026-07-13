@@ -1,48 +1,53 @@
-import { motion, useScroll, useSpring } from "framer-motion";
-import { AmbientBackground } from "./components/background/AmbientBackground";
-import { Navbar } from "./components/layout/Navbar";
-import { Footer } from "./components/layout/Footer";
-import { Hero } from "./components/sections/Hero";
-import { Impact } from "./components/sections/Impact";
-import { About } from "./components/sections/About";
-import { Projects } from "./components/sections/Projects";
+import { useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { Atmosphere } from "./components/chrome/Atmosphere";
+import { Cursor } from "./components/chrome/Cursor";
+import { Preloader } from "./components/chrome/Preloader";
+import { Nav } from "./components/chrome/Nav";
+import { Intro } from "./components/sections/Intro";
+import { Work } from "./components/sections/Work";
 import { Research } from "./components/sections/Research";
-import { Experience } from "./components/sections/Experience";
-import { Skills } from "./components/sections/Skills";
 import { Leadership } from "./components/sections/Leadership";
-import { Certifications } from "./components/sections/Certifications";
+import { Experience } from "./components/sections/Experience";
+import { Stack } from "./components/sections/Stack";
+import { Writing } from "./components/sections/Writing";
 import { Contact } from "./components/sections/Contact";
-
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
-  return (
-    <motion.div
-      style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-[55] h-0.5 origin-left bg-gradient-to-r from-violet via-violet-light to-cyan"
-    />
-  );
-}
+import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 export default function App() {
+  useSmoothScroll();
+  const [loaded, setLoaded] = useState(false);
+
   return (
-    <>
-      <AmbientBackground />
-      <ScrollProgress />
-      <Navbar />
-      <main>
-        <Hero />
-        <Impact />
-        <About />
-        <Projects />
+    /**
+     * reducedMotion="user" makes Framer drop transform and layout animations for
+     * anyone who asks the OS for less motion. The CSS media query in index.css
+     * can't do this on its own: Framer animates by writing inline styles from
+     * JS, not through CSS transitions, so the query never sees those animations.
+     * Opacity fades are kept — they carry no motion.
+     */
+    <MotionConfig reducedMotion="user">
+      <Preloader onDone={() => setLoaded(true)} />
+      <Atmosphere />
+      <Cursor />
+      <Nav />
+
+      {/* Held inert until the preloader clears, so the opening reveals aren't
+          spent behind the panel. */}
+      <main
+        className="relative z-10"
+        aria-hidden={!loaded}
+        style={{ visibility: loaded ? "visible" : "hidden" }}
+      >
+        <Intro />
+        <Work />
         <Research />
-        <Experience />
-        <Skills />
         <Leadership />
-        <Certifications />
+        <Experience />
+        <Stack />
+        <Writing />
         <Contact />
       </main>
-      <Footer />
-    </>
+    </MotionConfig>
   );
 }

@@ -1,95 +1,129 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, ChevronDown, Check } from "lucide-react";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { EXPERIENCE, type ExperienceItem } from "../../lib/data";
-import { Section, SectionHeading } from "../ui/Section";
-import { Reveal } from "../ui/Reveal";
-
-function ExperienceCard({ item, index }: { item: ExperienceItem; index: number }) {
-  const [open, setOpen] = useState(index === 0);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 24 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: index * 0.08 }}
-      className="relative"
-    >
-      <span className="absolute -left-[37px] top-6 flex h-4 w-4 items-center justify-center">
-        <span className="absolute h-4 w-4 rounded-full bg-violet/30" />
-        <span className="h-2.5 w-2.5 rounded-full bg-violet ring-4 ring-background" />
-      </span>
-
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-full rounded-2xl glass p-6 text-left transition-colors hover:border-white/20"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className="text-lg font-semibold text-white">{item.role}</h3>
-            <p className="mt-1 text-sm font-medium text-violet-light">{item.company}</p>
-          </div>
-          <div className="flex flex-shrink-0 items-center gap-3">
-            <span className="hidden font-mono text-xs text-subtle sm:block">{item.period}</span>
-            <ChevronDown
-              className={`h-5 w-5 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-            />
-          </div>
-        </div>
-        <span className="mt-2 block font-mono text-xs text-subtle sm:hidden">{item.period}</span>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
-              <p className="mt-4 text-sm leading-relaxed text-muted">{item.description}</p>
-              <ul className="mt-4 space-y-2">
-                {item.highlights.map((h) => (
-                  <li key={h} className="flex items-start gap-2.5 text-sm text-muted">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-cyan-light" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </button>
-    </motion.div>
-  );
-}
+import { EASE, VIEWPORT } from "../../lib/motion";
+import { SectionHead } from "../ui/SectionHead";
 
 export function Experience() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    // The rail should be full by the time the last entry reaches the middle of
+    // the screen, not when the section finally leaves — otherwise it never fills.
+    offset: ["start 65%", "end 55%"],
+  });
+  const fill = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
+
   return (
-    <Section id="experience">
-      <div className="mb-14 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet/15 text-violet-light">
-          <Briefcase className="h-5 w-5" />
-        </span>
-        <SectionHeading
-          eyebrow="Career Path"
-          title={
+    <section id="experience" className="relative">
+      <div className="shell">
+        <SectionHead
+          index="05"
+          label="Experience"
+          statement={
             <>
-              Professional <span className="text-gradient">Experience</span>.
+              Four roles, one throughline:
+              <br />
+              <span className="italic text-muted">ship it, then teach it.</span>
             </>
           }
         />
-      </div>
 
-      <Reveal className="relative mx-auto max-w-3xl pl-10">
-        <div className="absolute left-[7px] top-2 bottom-2 w-px timeline-rail opacity-60" />
-        <div className="space-y-6">
+        <div ref={ref} className="relative mt-16 md:mt-24">
+          {/* The rail. A dormant hairline, overlaid by an accent line that fills
+              in lockstep with the scroll position. */}
+          <div className="absolute left-0 top-0 h-full w-px bg-line md:left-[8.333%]">
+            <motion.div
+              className="h-full w-px origin-top bg-accent"
+              style={{ scaleY: fill }}
+            />
+          </div>
+
           {EXPERIENCE.map((item, i) => (
-            <ExperienceCard key={item.company} item={item} index={i} />
+            <Entry key={item.company + item.role} item={item} index={i} />
           ))}
         </div>
-      </Reveal>
-    </Section>
+      </div>
+    </section>
+  );
+}
+
+function Entry({ item, index }: { item: ExperienceItem; index: number }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <motion.div
+      className="relative pb-14 pl-8 last:pb-0 md:pl-0"
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT}
+      transition={{ duration: 0.9, ease: EASE, delay: index * 0.08 }}
+    >
+      {/* Node — sits on the rail. */}
+      <motion.span
+        className="absolute left-0 top-2 z-10 block h-[9px] w-[9px] -translate-x-[4px] bg-accent md:left-[8.333%]"
+        initial={{ scale: 0 }}
+        whileInView={{ scale: 1 }}
+        viewport={VIEWPORT}
+        transition={{ duration: 0.5, ease: EASE, delay: 0.2 + index * 0.08 }}
+      />
+
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="group grid w-full grid-cols-4 gap-x-4 text-left md:grid-cols-12 md:gap-x-6 md:pl-[calc(8.333%+2rem)]"
+      >
+        <div className="col-span-4 md:col-span-2">
+          <span className="label text-accent">{item.period}</span>
+        </div>
+
+        <div className="col-span-4 mt-3 md:col-span-6 md:mt-0">
+          <h3 className="display text-d3 text-white transition-transform duration-700 ease-editorial group-hover:translate-x-1">
+            {item.role}
+          </h3>
+          <p className="label mt-2 block text-muted">{item.company}</p>
+        </div>
+
+        <div className="col-span-4 mt-4 flex items-start justify-between gap-6 md:col-span-4 md:mt-0">
+          <p className="text-body text-muted">{item.description}</p>
+          <span
+            aria-hidden
+            className={`mt-1 shrink-0 font-mono text-label text-faint transition-all duration-500 ease-editorial group-hover:text-accent ${
+              open ? "rotate-45" : ""
+            }`}
+          >
+            +
+          </span>
+        </div>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <ul className="grid grid-cols-4 gap-x-4 pt-8 md:grid-cols-12 md:gap-x-6 md:pl-[calc(8.333%+2rem)]">
+              <li className="col-span-4 md:col-span-8 md:col-start-3">
+                <ul className="border-t border-line-soft">
+                  {item.highlights.map((h) => (
+                    <li
+                      key={h}
+                      className="flex gap-4 border-b border-line-soft py-3 text-body text-muted"
+                    >
+                      <span className="mt-2.5 block h-px w-4 shrink-0 bg-accent" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

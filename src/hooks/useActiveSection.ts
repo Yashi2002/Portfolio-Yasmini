@@ -1,26 +1,31 @@
 import { useEffect, useState } from "react";
+import { SECTIONS, type SectionId } from "../lib/sections";
 
-/** Returns the id of the section currently nearest the top of the viewport. */
-export function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState<string>(ids[0] ?? "");
+/**
+ * Tracks which section owns the viewport. Uses a band across the middle of the
+ * screen rather than the top edge, so the marker moves when a section genuinely
+ * dominates the view — not the instant its first pixel appears.
+ */
+export function useActiveSection(): SectionId {
+  const [active, setActive] = useState<SectionId>(SECTIONS[0].id);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActive(visible[0].target.id);
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(visible.target.id as SectionId);
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.25, 0.5, 1] }
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
     );
 
-    ids.forEach((id) => {
+    for (const { id } of SECTIONS) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
-    });
+    }
     return () => observer.disconnect();
-  }, [ids]);
+  }, []);
 
   return active;
 }
