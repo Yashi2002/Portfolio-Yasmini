@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Atmosphere } from "./components/chrome/Atmosphere";
 import { Cursor } from "./components/chrome/Cursor";
-import { Preloader } from "./components/chrome/Preloader";
 import { Nav } from "./components/chrome/Nav";
+import { SakuraPetals } from "./components/sakura/SakuraPetals";
+import { SakuraScrollCanopy } from "./components/sakura/SakuraTree";
 import { Intro } from "./components/sections/Intro";
 import { Work } from "./components/sections/Work";
 import { Research } from "./components/sections/Research";
@@ -12,33 +12,26 @@ import { Experience } from "./components/sections/Experience";
 import { Stack } from "./components/sections/Stack";
 import { Writing } from "./components/sections/Writing";
 import { Contact } from "./components/sections/Contact";
+import { MascotCompanion } from "./components/ui/PixelMascot";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 export default function App() {
   useSmoothScroll();
-  const [loaded, setLoaded] = useState(false);
 
   return (
-    /**
-     * reducedMotion="user" makes Framer drop transform and layout animations for
-     * anyone who asks the OS for less motion. The CSS media query in index.css
-     * can't do this on its own: Framer animates by writing inline styles from
-     * JS, not through CSS transitions, so the query never sees those animations.
-     * Opacity fades are kept — they carry no motion.
-     */
     <MotionConfig reducedMotion="user">
-      <Preloader onDone={() => setLoaded(true)} />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-cherry focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-cream"
+      >
+        Skip to main content
+      </a>
       <Atmosphere />
+      <SakuraPetals />
+      <SakuraScrollCanopy />
       <Cursor />
       <Nav />
-
-      {/* Held inert until the preloader clears, so the opening reveals aren't
-          spent behind the panel. */}
-      <main
-        className="relative z-10"
-        aria-hidden={!loaded}
-        style={{ visibility: loaded ? "visible" : "hidden" }}
-      >
+      <main id="main-content" className="relative z-10">
         <Intro />
         <Work />
         <Research />
@@ -48,6 +41,7 @@ export default function App() {
         <Writing />
         <Contact />
       </main>
+      <MascotCompanion />
     </MotionConfig>
   );
 }

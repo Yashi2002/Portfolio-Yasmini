@@ -1,158 +1,134 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useMotionValueEvent, useSpring } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import { SECTIONS } from "../../lib/sections";
-import { PROFILE } from "../../lib/data";
+import { PROFILE, MASTHEAD } from "../../lib/data";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { scrollToId } from "../../hooks/useSmoothScroll";
 import { EASE } from "../../lib/motion";
+import { Monogram } from "../ui/Monogram";
+import { SakuraNodeIcon } from "../sakura/BotanicalMotifs";
 
-/** Top rail. A hairline, a wordmark, and the current section. That's the whole chrome. */
 export function Nav() {
   const active = useActiveSection();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
 
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 40));
-
-  const current = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 28));
 
   return (
     <>
-      <motion.header
-        className="fixed inset-x-0 top-0 z-[90]"
-        initial={{ y: -32, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: EASE, delay: 1.6 }}
-      >
-        {/* The bar earns its background only once content sits behind it. */}
+      <header className="fixed inset-x-0 top-0 z-50">
         <div
-          className={`absolute inset-0 border-b transition-colors duration-700 ease-editorial ${
-            scrolled ? "border-line bg-ink/70 backdrop-blur-md" : "border-transparent"
+          className={`absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-editorial ${
+            scrolled
+              ? "border-hairline bg-ivory/95 backdrop-blur-md"
+              : "border-hairline/60 bg-ivory/90 backdrop-blur-sm"
           }`}
         />
 
-        <nav className="shell relative flex h-16 items-center justify-between">
+        <nav aria-label="Primary" className="shell relative flex h-16 items-center justify-between">
           <button
             onClick={() => scrollToId("index")}
-            className="group flex items-baseline gap-2.5 font-mono text-label uppercase text-white"
+            className="group flex cursor-pointer items-center gap-3 text-left"
           >
-            <span className="h-1.5 w-1.5 bg-accent transition-transform duration-500 ease-editorial group-hover:rotate-45" />
-            Yasmini Gyawali
+            <Monogram className="h-9 w-9 text-cherry transition-transform duration-300 ease-editorial group-hover:scale-[1.04] group-hover:text-plum" />
+            <div className="flex flex-col">
+              <span className="font-display text-[20px] font-medium leading-none tracking-[-0.015em] text-charcoal transition-colors duration-200 group-hover:text-cherry">
+                {PROFILE.name}
+              </span>
+              <span className="mt-1 hidden font-mono text-[10px] tracking-[0.08em] text-stone sm:block">
+                {MASTHEAD.discipline} · {MASTHEAD.location}
+              </span>
+            </div>
           </button>
 
-          {/* Desktop: the section list, with the active item marked by a dot rather than a heavy pill. */}
-          <ul className="hidden items-center gap-7 md:flex">
+          <ul className="hidden items-center gap-6 lg:flex">
             {SECTIONS.slice(1).map((s) => (
               <li key={s.id}>
                 <NavLink
+                  index={s.index}
                   label={s.label}
                   active={active === s.id}
                   onClick={() => scrollToId(s.id)}
                 />
               </li>
             ))}
-            <li>
+            <li className="pl-2">
               <a
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-label uppercase text-accent transition-opacity duration-300 hover:opacity-70"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-cherry bg-cherry px-4 text-xs font-medium uppercase tracking-[0.08em] text-cream transition-all duration-200 ease-editorial hover:bg-cherry-dark active:scale-[0.98]"
               >
                 Résumé
               </a>
             </li>
           </ul>
 
-          {/* Mobile: current section doubles as the menu trigger, so the bar stays one line. */}
           <button
             onClick={() => setMenuOpen(true)}
-            className="flex items-center gap-2 font-mono text-label uppercase text-muted md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-hairline-strong bg-cream text-charcoal transition-colors duration-150 hover:border-cherry hover:text-cherry lg:hidden"
             aria-label="Open menu"
           >
-            <span className="text-accent">{current.index}</span>
-            {current.label}
-            <span className="ml-1 flex flex-col gap-[3px]">
-              <span className="block h-px w-4 bg-muted" />
-              <span className="block h-px w-4 bg-muted" />
-            </span>
+            <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden />
           </button>
         </nav>
-      </motion.header>
 
-      <ScrollRail active={active} />
+        {/* Cherry blossom reading & bloom progress indicator */}
+        <motion.div
+          aria-hidden
+          className="absolute bottom-0 left-0 right-0 h-[1.5px] origin-left bg-gradient-to-r from-blossom-300 via-cherry-muted to-cherry will-change-transform"
+          style={{ scaleX: progress }}
+        />
+      </header>
+
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} active={active} />
     </>
   );
 }
 
 function NavLink({
+  index,
   label,
   active,
   onClick,
 }: {
+  index: string;
   label: string;
   active: boolean;
   onClick: () => void;
 }) {
   return (
-    <button onClick={onClick} className="group relative block py-1">
+    <button
+      onClick={onClick}
+      className={`group relative flex cursor-pointer items-baseline gap-1.5 py-1.5 text-[13px] transition-colors duration-200 ease-editorial active:scale-[0.97] ${
+        active ? "font-medium text-cherry" : "text-taupe hover:text-charcoal"
+      }`}
+    >
       <span
-        className={`font-mono text-label uppercase transition-colors duration-500 ease-editorial ${
-          active ? "text-white" : "text-faint group-hover:text-muted"
+        className={`font-mono text-[10px] tabular transition-colors duration-200 ${
+          active ? "text-cherry" : "text-stone/80 group-hover:text-cherry"
         }`}
       >
+        {index}
+      </span>
+      <span className="transition-transform duration-200 ease-editorial group-hover:-translate-y-[0.5px]">
         {label}
       </span>
-      {/* Underline grows from the left on hover; the active section keeps it. */}
-      <span
-        className={`absolute -bottom-0.5 left-0 h-px bg-accent transition-all duration-500 ease-editorial ${
-          active ? "w-full" : "w-0 group-hover:w-full"
-        }`}
-      />
+      {active && (
+        <motion.span
+          layoutId="nav-active-underline"
+          transition={{ type: "spring", stiffness: 380, damping: 34 }}
+          className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-cherry"
+        />
+      )}
     </button>
   );
 }
 
-/**
- * Right-edge index. Ticks for each section; the active one extends and names
- * itself. Gives the page a sense of position without a progress bar.
- */
-function ScrollRail({ active }: { active: string }) {
-  return (
-    <div className="fixed right-6 top-1/2 z-[90] hidden -translate-y-1/2 flex-col items-end gap-3 lg:flex">
-      {SECTIONS.map((s) => {
-        const on = active === s.id;
-        return (
-          <button
-            key={s.id}
-            onClick={() => scrollToId(s.id)}
-            className="group flex items-center gap-3"
-            aria-label={s.label}
-          >
-            {/* Labels stay hidden until hovered — an always-on active label would
-                overhang the content column at this width, and the extended accent
-                tick already says which section you're in. */}
-            <span
-              className={`whitespace-nowrap font-mono text-micro uppercase opacity-0 transition-all duration-500 ease-editorial group-hover:opacity-100 ${
-                on ? "text-accent" : "text-faint"
-              }`}
-            >
-              {s.label}
-            </span>
-            <span
-              className={`h-px transition-all duration-500 ease-editorial ${
-                on ? "w-8 bg-accent" : "w-3 bg-line group-hover:w-5 group-hover:bg-muted"
-              }`}
-            />
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Full-screen menu. Serif, oversized, staggered — a destination, not a dropdown. */
 function MobileMenu({
   open,
   onClose,
@@ -173,45 +149,71 @@ function MobileMenu({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[110] flex flex-col bg-ink px-gutter py-6 md:hidden"
-          initial={{ clipPath: "inset(0 0 100% 0)" }}
-          animate={{ clipPath: "inset(0 0 0% 0)" }}
-          exit={{ clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.7, ease: EASE }}
+          className="fixed inset-0 z-50 flex flex-col bg-ivory px-gutter py-4 lg:hidden"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.24, ease: EASE }}
         >
-          <div className="flex h-10 items-center justify-between">
-            <span className="label">Menu</span>
-            <button onClick={onClose} className="label text-accent" aria-label="Close menu">
-              Close
+          <div className="flex h-12 items-center justify-between border-b border-hairline pb-3">
+            <div className="flex items-center gap-2.5">
+              <Monogram className="h-8 w-8 text-cherry" />
+              <span className="font-display text-2xl font-medium text-charcoal">
+                {PROFILE.name}
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-hairline-strong bg-cream text-charcoal"
+              aria-label="Close menu"
+            >
+              <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
             </button>
           </div>
 
-          <ul className="mt-auto flex flex-col gap-1 pb-10">
-            {SECTIONS.map((s, i) => (
+          <ul className="mt-6 flex flex-col">
+            {SECTIONS.map((s, idx) => (
               <motion.li
                 key={s.id}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE, delay: 0.15 + i * 0.05 }}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, ease: EASE, delay: 0.04 * idx }}
               >
                 <button
                   onClick={() => {
                     onClose();
-                    // Let the panel finish clearing before the scroll starts.
-                    setTimeout(() => scrollToId(s.id), 500);
+                    setTimeout(() => scrollToId(s.id), 180);
                   }}
-                  className="flex w-full items-baseline gap-4 border-b border-line-soft py-3 text-left"
+                  className="flex min-h-[54px] w-full cursor-pointer items-center justify-between border-b border-hairline py-3 text-left"
                 >
-                  <span className="font-mono text-micro text-faint">{s.index}</span>
-                  <span
-                    className={`display text-d3 ${active === s.id ? "text-accent" : "text-white"}`}
-                  >
-                    {s.label}
+                  <span className="flex items-center gap-2.5">
+                    {active === s.id && (
+                      <SakuraNodeIcon className="h-4 w-4 text-cherry" filled />
+                    )}
+                    <span
+                      className={`display text-d3 ${
+                        active === s.id ? "italic text-cherry" : "text-charcoal"
+                      }`}
+                    >
+                      {s.label}
+                    </span>
                   </span>
+                  <span className="font-mono text-xs tabular text-stone">{s.index}</span>
                 </button>
               </motion.li>
             ))}
           </ul>
+
+          <div className="mt-auto pb-4 pt-6">
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-12 w-full items-center justify-center bg-cherry text-xs font-medium uppercase tracking-[0.1em] text-cream"
+            >
+              View Résumé (PDF)
+            </a>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

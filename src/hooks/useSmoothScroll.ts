@@ -1,44 +1,79 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
-let lenis: Lenis | null = null;
+let lenisInstance: Lenis | null = null;
 
-/** Scroll to an element by id through Lenis, so the eased scroll isn't bypassed. */
-export function scrollToId(id: string) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.4 });
-  else target.scrollIntoView({ behavior: "smooth" });
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /**
- * Momentum scrolling. This is the single largest contributor to the "expensive"
- * feel — the whole page gains weight. Disabled entirely under reduced-motion,
- * where native scrolling is the correct behaviour.
+ * Initializes Lenis smooth scrolling once at the app root.
+ * Automatically disabled when the user prefers reduced motion, and cleans up
+ * its RAF loop and instance on unmount.
  */
 export function useSmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
-    const instance = new Lenis({
-      duration: 1.15,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.6,
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4,
     });
-    lenis = instance;
 
-    let frame = 0;
+    lenisInstance = lenis;
+    document.documentElement.classList.add("lenis-smooth");
+
+    let rafId = 0;
     const raf = (time: number) => {
-      instance.raf(time);
-      frame = requestAnimationFrame(raf);
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
     };
-    frame = requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
+
+    // Intercept same-page hash links (e.g. #research) so they glide smoothly
+    const onAnchorClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!link) return;
+      const hash = link.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const id = hash.slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      scrollToId(id);
+    };
+
+    document.addEventListener("click", onAnchorClick);
 
     return () => {
-      cancelAnimationFrame(frame);
-      instance.destroy();
-      lenis = null;
+      document.removeEventListener("click", onAnchorClick);
+      cancelAnimationFrame(rafId);
+      document.documentElement.classList.remove("lenis-smooth");
+      lenis.destroy();
+      if (lenisInstance === lenis) lenisInstance = null;
     };
   }, []);
+}
+
+/** Smoothly scrolls to a section by ID, accounting for the sticky 64px header. */
+export function scrollToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (lenisInstance && !prefersReducedMotion()) {
+    lenisInstance.scrollTo(el, { offset: -72, duration: 1.1 });
+    return;
+  }
+
+  const top = el.getBoundingClientRect().top + window.scrollY - 72;
+  window.scrollTo({
+    top: Math.max(0, top),
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+  });
 }

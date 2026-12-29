@@ -1,77 +1,78 @@
 import { motion } from "framer-motion";
 import type { Project } from "../../lib/data";
-import { EASE, VIEWPORT } from "../../lib/motion";
+import { EASE_OUT_EXPO, VIEWPORT } from "../../lib/motion";
 
-/**
- * A project's visual. Where a screenshot exists it's used; where one doesn't,
- * we set a typographic plate instead of a grey box. A missing image should read
- * as a design decision, not as an absence — so the fallback is the project's own
- * name, set large in the display serif over the column grid.
- */
-export function Plate({ project, className = "" }: { project: Project; className?: string }) {
+export function Plate({
+  project,
+  className = "",
+  dark = false,
+  animateReveal = true,
+}: {
+  project: Project;
+  className?: string;
+  dark?: boolean;
+  animateReveal?: boolean;
+}) {
   return (
-    <motion.div
-      className={`group relative overflow-hidden border border-line bg-surface ${className}`}
-      initial={{ clipPath: "inset(0 0 100% 0)" }}
-      whileInView={{ clipPath: "inset(0 0 0% 0)" }}
-      viewport={VIEWPORT}
-      transition={{ duration: 1.3, ease: EASE }}
+    <div
+      className={`group relative overflow-hidden border ${
+        dark
+          ? "border-ivory/20 bg-charcoal"
+          : "border-hairline-strong bg-parchment"
+      } ${className}`}
     >
       {project.image ? (
-        <img
-          src={project.image}
-          alt={project.name}
-          loading="lazy"
-          className={`h-full w-full transition-[transform,filter] duration-[1400ms] ease-editorial group-hover:scale-[1.04] ${
-            project.imageFit === "contain"
-              ? "object-contain p-10 md:p-14"
-              : "object-cover grayscale-[0.35] group-hover:grayscale-0"
-          }`}
-        />
+        <>
+          <motion.img
+            src={project.image}
+            alt={
+              project.imageCredit
+                ? `Editorial plate illustrating ${project.name}`
+                : `Visual from ${project.name}`
+            }
+            loading="lazy"
+            initial={animateReveal ? { scale: 1.07, opacity: 0.9 } : false}
+            whileInView={animateReveal ? { scale: 1, opacity: 1 } : undefined}
+            viewport={VIEWPORT}
+            transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
+            className={`h-full w-full transition-transform duration-700 ease-editorial will-change-transform group-hover:scale-[1.035] ${
+              project.imageFit === "contain"
+                ? "bg-paper object-contain p-6 md:p-8"
+                : "object-cover"
+            }`}
+          />
+
+          {project.imageCredit && (
+            <span
+              className={`absolute bottom-3 left-3 px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] backdrop-blur-sm ${
+                dark
+                  ? "border border-ivory/20 bg-charcoal/80 text-ivory/80"
+                  : "border border-ivory/15 bg-charcoal/80 text-ivory"
+              }`}
+            >
+              {project.imageCredit}
+            </span>
+          )}
+        </>
       ) : (
-        <TypographicPlate project={project} />
+        <div className="flex h-full w-full flex-col justify-between p-6 md:p-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="text-meta text-taupe">{project.discipline}</span>
+            <span className="font-mono text-xs tabular text-stone">{project.year}</span>
+          </div>
+          <p className="display text-d2 text-charcoal/25">{project.name}</p>
+          <div className="flex flex-wrap gap-2">
+            {project.tech.slice(0, 4).map((t) => (
+              <span
+                key={t}
+                className="border border-hairline bg-paper px-2 py-0.5 font-mono text-xs text-taupe"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
       )}
-
-      {/* Hairline crop marks — a print convention, and the cheapest way to make
-          a rectangle feel composed rather than default. */}
-      <Corner className="left-3 top-3 border-l border-t" />
-      <Corner className="right-3 top-3 border-r border-t" />
-      <Corner className="bottom-3 left-3 border-b border-l" />
-      <Corner className="bottom-3 right-3 border-b border-r" />
-    </motion.div>
-  );
-}
-
-function Corner({ className }: { className: string }) {
-  return <span aria-hidden className={`absolute h-3 w-3 border-white/15 ${className}`} />;
-}
-
-function TypographicPlate({ project }: { project: Project }) {
-  return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden p-8 md:p-10">
-      {/* The column grid, surfaced. Ties the plate to the page's underlying structure. */}
-      <div aria-hidden className="absolute inset-0 grid grid-cols-6">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="border-l border-white/[0.03] last:border-r" />
-        ))}
-      </div>
-
-      <div className="relative flex items-baseline justify-between">
-        <span className="font-mono text-micro uppercase text-faint">{project.discipline}</span>
-        <span className="font-mono text-micro uppercase text-faint">{project.year}</span>
-      </div>
-
-      <p className="relative display text-d2 leading-[0.95] text-white/[0.09] transition-colors duration-1000 ease-editorial group-hover:text-white/[0.16]">
-        {project.name}
-      </p>
-
-      <div className="relative flex flex-wrap gap-x-4 gap-y-1">
-        {project.tech.slice(0, 4).map((t) => (
-          <span key={t} className="font-mono text-micro uppercase text-faint">
-            {t}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

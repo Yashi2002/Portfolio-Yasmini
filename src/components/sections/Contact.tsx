@@ -1,109 +1,193 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { PROFILE, MASTHEAD } from "../../lib/data";
 import { EASE, VIEWPORT } from "../../lib/motion";
-import { MaskReveal, Rule } from "../ui/Reveal";
+import { useMagnetic } from "../../hooks/useMagnetic";
 import { GithubIcon, LinkedinIcon } from "../ui/BrandIcons";
+import { Monogram } from "../ui/Monogram";
+import { PixelMascot } from "../ui/PixelMascot";
+import { SakuraNodeIcon } from "../sakura/BotanicalMotifs";
+import { FadeUp, MaskReveal, SlideLabel, StaggerGroup, StaggerItem } from "../ui/Reveal";
 
 const CHANNELS = [
-  { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}` },
+  { label: "Direct Email", value: PROFILE.email, href: `mailto:${PROFILE.email}` },
   { label: "LinkedIn", value: "in/yasmini-gyawali", href: PROFILE.socials.linkedin },
-  { label: "GitHub", value: "Yashi2002", href: PROFILE.socials.github },
-  { label: "Résumé", value: "PDF, 2026", href: PROFILE.resumeUrl },
+  { label: "GitHub", value: "github.com/Yashi2002", href: PROFILE.socials.github },
+  { label: "Curriculum Vitae", value: "Download PDF · 2026", href: PROFILE.resumeUrl },
 ];
 
-/**
- * The close. No form — a form asks the visitor to do work, and a recruiter with
- * my email already has everything they need. Just a statement, the address set
- * as large as the page allows, and four ways through.
- */
 export function Contact() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["8%", "0%"]);
+  const [copied, setCopied] = useState(false);
+  const [mascotWave, setMascotWave] = useState(false);
+  const ctaMag = useMagnetic(0.18);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end end"],
+  });
+  const sealRotate = useTransform(scrollYProgress, [0, 1], [-18, 12]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
 
   return (
-    <section id="contact" ref={ref} className="relative">
-      <div className="shell">
-        <div className="pt-[clamp(6rem,16vh,12rem)]">
-          <Rule />
-        </div>
-
-        <motion.div style={{ y }} className="pt-16 md:pt-24">
-          <p className="label mb-10 block text-accent">08 — Contact</p>
-
-          <h2 className="display text-d1 text-white">
-            <MaskReveal>Have something</MaskReveal>
-            <MaskReveal delay={0.08}>
-              worth <span className="italic text-accent">building?</span>
-            </MaskReveal>
-          </h2>
-
-          {/* The email, set at display scale. It's the primary action, so it's
-              the largest interactive thing on the page. */}
-          <motion.a
-            href={`mailto:${PROFILE.email}`}
-            data-cursor="Write"
-            className="group mt-16 block w-fit"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={VIEWPORT}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
-          >
-            <span className="display text-d3 text-muted transition-colors duration-700 ease-editorial group-hover:text-white">
-              {PROFILE.email}
+    <section
+      ref={sectionRef}
+      id="contact"
+      className="relative mt-24 overflow-hidden bg-plum-deep text-ivory md:mt-32"
+    >
+      <div className="shell relative z-10 pt-20 md:pt-28">
+        <SlideLabel className="flex flex-wrap items-center justify-between gap-4 border-b border-ivory/15 pb-5 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-blossom-300">
+            <SakuraNodeIcon className="h-3.5 w-3.5" filled />
+            <span>§08</span>
+            <span className="text-ivory/30">/</span>
+            <span className="uppercase tracking-[0.14em]">Stage V · Full Bloom (Mankai)</span>
+            <span className="hidden text-ivory/30 sm:inline">/</span>
+            <span className="hidden text-ivory/75 sm:inline">
+              {MASTHEAD.location} · {MASTHEAD.license}
             </span>
-            <span className="mt-2 block h-px w-0 bg-accent transition-all duration-700 ease-editorial group-hover:w-full" />
-          </motion.a>
-        </motion.div>
-
-        {/* ── Channels ── */}
-        <div className="mt-24 md:mt-32">
-          <Rule />
-          <div className="grid grid-cols-2 md:grid-cols-4">
-            {CHANNELS.map((c, i) => (
-              <motion.a
-                key={c.label}
-                href={c.href}
-                target={c.href.startsWith("http") || c.href.endsWith(".pdf") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="group border-b border-line py-8 md:border-b-0 md:border-r md:last:border-r-0 md:pr-6 md:[&:not(:first-child)]:pl-6"
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={VIEWPORT}
-                transition={{ duration: 0.7, ease: EASE, delay: i * 0.07 }}
-              >
-                <span className="label block text-faint transition-colors duration-500 group-hover:text-accent">
-                  {c.label}
-                </span>
-                <span className="mt-3 flex items-center gap-2 text-body text-white">
-                  {c.value}
-                  <span
-                    aria-hidden
-                    className="inline-block translate-x-0 opacity-0 transition-all duration-500 ease-editorial group-hover:translate-x-1 group-hover:opacity-100"
-                  >
-                    ↗
-                  </span>
-                </span>
-              </motion.a>
-            ))}
           </div>
-          <Rule />
+        </SlideLabel>
+
+        <div className="grid-editorial mt-12 items-end gap-y-10 md:mt-16">
+          <div className="col-span-4 md:col-span-9">
+            <h2 className="display text-[clamp(2.65rem,6.2vw,5.6rem)] font-light leading-[0.95] tracking-[-0.028em] text-ivory">
+              <MaskReveal delay={0.04}>Let&apos;s grow something</MaskReveal>
+              <MaskReveal delay={0.14}>
+                <motion.span
+                  initial={{ opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.28 }}
+                  className="inline-block italic text-blossom-300"
+                >
+                  meaningful
+                </motion.span>{" "}
+                together.
+              </MaskReveal>
+            </h2>
+
+            <FadeUp delay={0.18}>
+              <p className="mt-6 max-w-measure text-lead text-ivory/80">
+                Open to software engineering roles, deep learning research collaborations, and
+                thoughtful production systems.
+              </p>
+            </FadeUp>
+
+            <FadeUp delay={0.24} className="mt-10 flex flex-wrap items-center gap-4">
+              <motion.a
+                ref={ctaMag.ref as React.RefObject<HTMLAnchorElement>}
+                style={{ x: ctaMag.x, y: ctaMag.y }}
+                onMouseMove={ctaMag.onMouseMove}
+                onMouseLeave={ctaMag.onMouseLeave}
+                href={`mailto:${PROFILE.email}`}
+                data-cursor="SAY HI"
+                className="group inline-flex h-12 cursor-pointer items-center gap-3 border border-cream bg-cream px-6 text-xs font-medium uppercase tracking-[0.12em] text-plum-deep transition-colors duration-200 ease-editorial hover:border-blossom-200 hover:bg-blossom-200"
+              >
+                <span>Write an Email</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </motion.a>
+
+              <button
+                onClick={copyEmail}
+                data-cursor="COPY"
+                className="inline-flex h-12 cursor-pointer items-center gap-2.5 border border-ivory/25 bg-ivory/5 px-5 text-xs font-medium text-ivory transition-colors duration-200 ease-editorial hover:border-blossom-300 hover:bg-ivory/10"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-blossom-300" strokeWidth={1.75} aria-hidden />
+                    <span className="font-mono">Copied to clipboard</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-ivory/65" strokeWidth={1.5} aria-hidden />
+                    <span className="font-mono">{PROFILE.email}</span>
+                  </>
+                )}
+              </button>
+            </FadeUp>
+          </div>
+
+          <div className="hidden md:col-span-3 md:flex md:justify-end">
+            <motion.div
+              style={{ rotate: reduced ? 0 : sealRotate }}
+              className="will-change-transform"
+            >
+              <Monogram variant="seal" className="h-28 w-28 text-blossom-300/55" />
+            </motion.div>
+          </div>
         </div>
 
-        {/* ── Colophon ── */}
-        <footer className="flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
-          <p className="label">
-            © {new Date().getFullYear()} {PROFILE.name} — {MASTHEAD.location}
-          </p>
+        {/* 4-Column Hairline Directory */}
+        <div className="mt-16 border-y border-ivory/15">
+          <StaggerGroup step={0.06} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
+            {CHANNELS.map((c) => (
+              <StaggerItem
+                key={c.label}
+                className="border-b border-ivory/15 md:border-b-0 md:border-r md:last:border-r-0"
+              >
+                <a
+                  href={c.href}
+                  target={c.href.startsWith("http") || c.href.endsWith(".pdf") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className="group block cursor-pointer py-6 transition-colors duration-200 hover:bg-ivory/[0.04] md:px-6 md:first:pl-0"
+                >
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-blossom-300/90 transition-colors duration-200 group-hover:text-blossom-200">
+                    {c.label}
+                  </span>
+                  <span className="mt-2 block break-words text-sm font-medium text-ivory lg:text-body">
+                    {c.value}
+                  </span>
+                </a>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+        </div>
 
-          <div className="flex items-center gap-5">
+        {/* Colophon Footer with Pixel Mascot resting under the full-bloom tree */}
+        <footer className="flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
+          <button
+            type="button"
+            onClick={() => setMascotWave((w) => !w)}
+            className="group flex cursor-pointer items-center gap-3.5 text-left"
+          >
+            <div className="border border-blossom-300/30 bg-ivory/10 p-1.5 transition-colors duration-200 group-hover:border-blossom-300">
+              <PixelMascot className="h-8 w-8 shrink-0" blinking={mascotWave} withPetal />
+            </div>
+            <div>
+              <p className="font-display text-base italic text-ivory">
+                {PROFILE.name} — {MASTHEAD.discipline}
+              </p>
+              <p className="font-mono text-[11px] text-ivory/60">
+                {mascotWave
+                  ? "Thanks for visiting the sakura garden — hope to hear from you."
+                  : `© ${new Date().getFullYear()} · Engineered in ${MASTHEAD.location}`}
+              </p>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-3">
             <a
               href={PROFILE.socials.github}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
-              className="text-faint transition-colors duration-500 hover:text-accent"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-ivory/15 text-ivory/75 transition-colors duration-200 hover:border-blossom-300 hover:text-blossom-200"
             >
               <GithubIcon className="h-4 w-4" />
             </a>
@@ -112,13 +196,11 @@ export function Contact() {
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
-              className="text-faint transition-colors duration-500 hover:text-accent"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-ivory/15 text-ivory/75 transition-colors duration-200 hover:border-blossom-300 hover:text-blossom-200"
             >
               <LinkedinIcon className="h-4 w-4" />
             </a>
           </div>
-
-          <p className="label">Set in Instrument Serif & Inter Tight</p>
         </footer>
       </div>
     </section>

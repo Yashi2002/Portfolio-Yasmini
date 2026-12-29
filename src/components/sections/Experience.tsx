@@ -1,46 +1,35 @@
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Plus } from "lucide-react";
 import { EXPERIENCE, type ExperienceItem } from "../../lib/data";
 import { EASE, VIEWPORT } from "../../lib/motion";
 import { SectionHead } from "../ui/SectionHead";
+import { SakuraNodeIcon } from "../sakura/BotanicalMotifs";
 
 export function Experience() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    // The rail should be full by the time the last entry reaches the middle of
-    // the screen, not when the section finally leaves — otherwise it never fills.
-    offset: ["start 65%", "end 55%"],
-  });
-  const fill = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
-
   return (
     <section id="experience" className="relative">
       <div className="shell">
         <SectionHead
           index="05"
-          label="Experience"
+          title="Experience"
           statement={
             <>
-              Four roles, one throughline:
-              <br />
-              <span className="italic text-muted">ship it, then teach it.</span>
+              A career archive built on one rhythm:{" "}
+              <span className="italic text-cherry">engineer it, then teach it</span>.
             </>
           }
+          note="Production full-stack engineering alongside undergraduate Software Engineering instruction."
         />
 
-        <div ref={ref} className="relative mt-16 md:mt-24">
-          {/* The rail. A dormant hairline, overlaid by an accent line that fills
-              in lockstep with the scroll position. */}
-          <div className="absolute left-0 top-0 h-full w-px bg-line md:left-[8.333%]">
-            <motion.div
-              className="h-full w-px origin-top bg-accent"
-              style={{ scaleY: fill }}
+        <div className="mt-14 border-t border-hairline-strong">
+          {EXPERIENCE.map((item, idx) => (
+            <Entry
+              key={item.company + item.role}
+              item={item}
+              index={idx}
+              defaultOpen={idx === 0}
             />
-          </div>
-
-          {EXPERIENCE.map((item, i) => (
-            <Entry key={item.company + item.role} item={item} index={i} />
           ))}
         </div>
       </div>
@@ -48,79 +37,100 @@ export function Experience() {
   );
 }
 
-function Entry({ item, index }: { item: ExperienceItem; index: number }) {
-  const [open, setOpen] = useState(false);
+function Entry({
+  item,
+  index,
+  defaultOpen = false,
+}: {
+  item: ExperienceItem;
+  index: number;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <motion.div
-      className="relative pb-14 pl-8 last:pb-0 md:pl-0"
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={VIEWPORT}
-      transition={{ duration: 0.9, ease: EASE, delay: index * 0.08 }}
+      transition={{ duration: 0.48, ease: EASE, delay: index * 0.06 }}
+      className="border-b border-hairline"
     >
-      {/* Node — sits on the rail. */}
-      <motion.span
-        className="absolute left-0 top-2 z-10 block h-[9px] w-[9px] -translate-x-[4px] bg-accent md:left-[8.333%]"
-        initial={{ scale: 0 }}
-        whileInView={{ scale: 1 }}
-        viewport={VIEWPORT}
-        transition={{ duration: 0.5, ease: EASE, delay: 0.2 + index * 0.08 }}
-      />
-
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="group grid w-full grid-cols-4 gap-x-4 text-left md:grid-cols-12 md:gap-x-6 md:pl-[calc(8.333%+2rem)]"
+        data-cursor={open ? "CLOSE" : "DOSSIER"}
+        className="group grid-editorial w-full cursor-pointer items-start py-7 text-left transition-colors duration-200 ease-editorial hover:bg-blossom-100/40 md:px-3"
       >
-        <div className="col-span-4 md:col-span-2">
-          <span className="label text-accent">{item.period}</span>
+        <div className="col-span-4 flex items-center gap-3 md:col-span-2 md:flex-col md:items-start md:gap-1.5">
+          <div className="flex items-center gap-2">
+            <SakuraNodeIcon
+              className={`h-3 w-3 transition-colors duration-200 ${
+                open ? "text-cherry" : "text-rose group-hover:text-cherry"
+              }`}
+              filled={open}
+            />
+            <span className="font-mono text-xs font-medium tabular text-cherry">
+              {item.period}
+            </span>
+          </div>
+          <span className="font-mono text-[11px] text-stone">{item.location}</span>
+          {item.kind === "education" && (
+            <span className="mt-1 border border-rose-border bg-blossom-100 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-cherry">
+              Academic
+            </span>
+          )}
         </div>
 
-        <div className="col-span-4 mt-3 md:col-span-6 md:mt-0">
-          <h3 className="display text-d3 text-white transition-transform duration-700 ease-editorial group-hover:translate-x-1">
+        <div className="col-span-4 mt-2 md:col-span-4 md:mt-0">
+          <h3 className="display text-d3 text-charcoal transition-transform duration-200 ease-editorial group-hover:translate-x-1 group-hover:text-cherry">
             {item.role}
           </h3>
-          <p className="label mt-2 block text-muted">{item.company}</p>
+          <p className="mt-1 text-meta font-medium text-taupe">{item.company}</p>
         </div>
 
-        <div className="col-span-4 mt-4 flex items-start justify-between gap-6 md:col-span-4 md:mt-0">
-          <p className="text-body text-muted">{item.description}</p>
-          <span
-            aria-hidden
-            className={`mt-1 shrink-0 font-mono text-label text-faint transition-all duration-500 ease-editorial group-hover:text-accent ${
-              open ? "rotate-45" : ""
+        <div className="col-span-4 mt-3 flex items-start justify-between gap-4 md:col-span-6 md:mt-0">
+          <p className="text-body text-taupe">{item.description}</p>
+          <Plus
+            className={`mt-1.5 h-4 w-4 shrink-0 text-stone transition-transform duration-200 ease-editorial group-hover:text-cherry ${
+              open ? "rotate-45 text-cherry" : ""
             }`}
-          >
-            +
-          </span>
+            strokeWidth={1.5}
+            aria-hidden
+          />
         </div>
       </button>
 
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.6, ease: EASE }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: EASE }}
             className="overflow-hidden"
           >
-            <ul className="grid grid-cols-4 gap-x-4 pt-8 md:grid-cols-12 md:gap-x-6 md:pl-[calc(8.333%+2rem)]">
-              <li className="col-span-4 md:col-span-8 md:col-start-3">
-                <ul className="border-t border-line-soft">
+            <div className="grid-editorial pb-8 pt-1 md:px-3">
+              <div className="col-span-4 border border-hairline bg-cream px-6 py-3 md:col-span-6 md:col-start-7">
+                <p className="border-b border-hairline pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-cherry">
+                  Key Contributions
+                </p>
+                <ul>
                   {item.highlights.map((h) => (
                     <li
                       key={h}
-                      className="flex gap-4 border-b border-line-soft py-3 text-body text-muted"
+                      className="flex gap-3 border-b border-hairline py-3 text-body text-taupe last:border-b-0"
                     >
-                      <span className="mt-2.5 block h-px w-4 shrink-0 bg-accent" />
-                      {h}
+                      <span
+                        className="mt-2.5 block h-1.5 w-1.5 shrink-0 rotate-45 bg-cherry/70"
+                        aria-hidden
+                      />
+                      <span>{h}</span>
                     </li>
                   ))}
                 </ul>
-              </li>
-            </ul>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

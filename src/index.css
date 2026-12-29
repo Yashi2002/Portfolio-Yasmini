@@ -1,104 +1,120 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    color-scheme: dark;
-    /* Column count is read by both the CSS grid overlay and the layout shell. */
-    --cols: 12;
+    color-scheme: light;
+    --bg-ivory: #fbf6f4;
+    --bg-cream: #fffdfc;
+    --bg-blush: #f9e6ec;
+    --ink-primary: #22191c;
+    --ink-plum: #341824;
+    --accent-cherry: #7a2643;
+    --accent-rose: #b87287;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #fbf6f4;
+    overflow-x: clip;
+  }
+
+  html.lenis-smooth {
+    scroll-behavior: auto;
   }
 
   * {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    @apply bg-ink font-sans text-body text-white antialiased;
-    /* MUST be `clip`, not `hidden`. `overflow-x: hidden` makes body a scroll
-       container, which silently breaks `position: sticky` for every descendant
-       — the pinned case-study plates just scroll away. `clip` contains the same
-       horizontal overflow without creating a scrollport. */
+    background-color: #fbf6f4;
+    color: #22191c;
+    caret-color: #7a2643;
+    @apply font-sans text-body antialiased;
     overflow-x: clip;
   }
 
-  /* Lenis */
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-
   ::selection {
-    background: #10e39b;
-    color: #090909;
+    background: #7a2643;
+    color: #fffdfc;
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
+    width: 9px;
   }
   ::-webkit-scrollbar-track {
-    background: #090909;
+    background: #fbf6f4;
   }
   ::-webkit-scrollbar-thumb {
-    background: #202020;
+    background: #d7bcc6;
+    border: 2px solid #fbf6f4;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2e2e2e;
+    background: #7a2643;
   }
 
   :focus-visible {
-    outline: 1px solid #10e39b;
+    outline: 2px solid #7a2643;
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* The measured page shell. Every section aligns to this — nothing floats free. */
   .shell {
     @apply mx-auto w-full max-w-shell px-gutter;
   }
 
-  /* 12-column editorial grid. Collapses to 4 on small screens. */
   .grid-editorial {
-    @apply grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6;
+    @apply grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-7;
   }
 
   .rule {
-    @apply h-px w-full bg-line;
+    @apply h-px w-full bg-hairline;
+  }
+
+  .double-rule {
+    @apply w-full border-t border-b border-hairline-strong py-[2px];
+  }
+
+  .editorial-dropcap::first-letter {
+    @apply float-left mr-3 mt-1 font-display text-[3.75rem] font-medium leading-[0.8] text-cherry;
+  }
+
+  .vertical-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
   }
 }
 
 @layer utilities {
-  /* Optical correction: the serif display face sits visually low at large sizes. */
   .display {
     @apply font-display font-normal;
-    font-feature-settings: "liga" 1, "kern" 1;
+    font-feature-settings: "liga" 1, "kern" 1, "swsh" 0;
+    text-wrap: balance;
   }
 
-  .label {
-    @apply font-mono text-label uppercase text-faint;
-  }
-
-  /* Hides overflow so a child can translate up from below the baseline. */
-  .mask-line {
-    display: block;
-    overflow: hidden;
-    /* Descenders would otherwise be clipped by the mask. */
-    padding-bottom: 0.12em;
-    margin-bottom: -0.12em;
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
+.marquee-track:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-gentle-sway,
+  .animate-blossom-breathe {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
