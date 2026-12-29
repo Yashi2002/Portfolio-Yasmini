@@ -97,7 +97,6 @@ export const PROJECTS: Project[] = [
     tech: ["Python", "PyTorch", "Vision Transformer", "CNN", "MediaPipe", "OpenCV"],
     links: [{ label: "Read the research feature", href: "#research" }],
     image: "/projects/sign-language.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "play-nepal",
@@ -125,7 +124,6 @@ export const PROJECTS: Project[] = [
     tech: ["React", "TypeScript", "Node.js", "Socket.IO", "Prisma", "PostgreSQL"],
     links: [],
     image: "/projects/play-nepal.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "scholaris",
@@ -153,7 +151,6 @@ export const PROJECTS: Project[] = [
     tech: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "eSewa / Khalti / Fonepay"],
     links: [],
     image: "/projects/scholaris.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "wepark",
@@ -181,7 +178,6 @@ export const PROJECTS: Project[] = [
     tech: ["YOLO", "OCR", "Flutter", "MongoDB", "Express", "React", "Node.js"],
     links: [],
     image: "/projects/wepark.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
 
   /* ── Curated Archive ── */
@@ -205,7 +201,6 @@ export const PROJECTS: Project[] = [
     tech: ["Python", "PyTorch", "YOLO", "OpenCV", "Multi-Object Tracking"],
     links: [],
     image: "/projects/traffic.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "lexai",
@@ -230,7 +225,6 @@ export const PROJECTS: Project[] = [
     tech: ["React", "TypeScript", "Express", "Prisma", "PostgreSQL"],
     links: [],
     image: "/projects/lexai.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "researchmind",
@@ -255,7 +249,6 @@ export const PROJECTS: Project[] = [
     tech: ["React", "TypeScript", "Express", "Prisma", "pgvector"],
     links: [],
     image: "/projects/researchmind.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "budhanilkantha",
@@ -323,7 +316,6 @@ export const PROJECTS: Project[] = [
     tech: ["React", "Framer Motion", "Tailwind CSS", "TypeScript"],
     links: [{ label: "Visit live site", href: "https://pexelpulsecreative.com/" }],
     image: "/projects/pexelpulse.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
   {
     id: "vision-board",
@@ -342,7 +334,6 @@ export const PROJECTS: Project[] = [
     tech: ["React", "TypeScript", "Redux", "Tailwind CSS"],
     links: [],
     image: "/projects/vision-board.webp",
-    imageCredit: "Editorial plate — Unsplash",
   },
 ];
 
