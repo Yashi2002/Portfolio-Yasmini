@@ -523,12 +523,14 @@ export function SakuraScrollCanopy() {
         style={{
           opacity: reduced ? 0.9 : canopyOpacity,
         }}
-        className="pointer-events-none fixed right-0 top-12 z-[18] w-[220px] opacity-30 sm:w-[290px] sm:opacity-45 md:top-14 md:w-[390px] md:opacity-65 lg:w-[480px] lg:opacity-95 xl:w-[540px]"
+        className="pointer-events-none fixed right-0 top-12 z-[18] w-[185px] sm:w-[250px] md:top-14 md:w-[340px] lg:w-[480px] xl:w-[540px]"
       >
-        <Sakura3DCanvas
-          className="aspect-[16/10] w-full"
-          fallback={<SakuraBoughArtwork progress={smoothProgress} className="h-auto w-full" />}
-        />
+        <div className="opacity-35 sm:opacity-45 md:opacity-65 lg:opacity-100">
+          <Sakura3DCanvas
+            className="aspect-[16/10] w-full"
+            fallback={<SakuraBoughArtwork progress={smoothProgress} className="h-auto w-full" />}
+          />
+        </div>
       </motion.div>
 
       {!reduced && (

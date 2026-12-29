@@ -745,8 +745,11 @@ function SakuraBoughScene({
   reducedMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
+  const rimLightRef = useRef<THREE.PointLight>(null);
   const subRefs = useRef<(THREE.Group | null)[]>([]);
   const scrollRef = useRef(0);
+  const smoothScrollRef = useRef(0);
+  const scrollSlipstreamRef = useRef(0);
   const windRef = useRef({ force: 0, gust: 0, flutter: 0, cursorPush: 0 });
   const cursorTarget = useRef(0);
 
@@ -873,6 +876,25 @@ function SakuraBoughScene({
 
     const sample = sampleWindField(tSec);
 
+    // Smooth, frame-rate independent scroll damping (zero React re-renders)
+    const prevSmooth = smoothScrollRef.current;
+    const rawScroll = scrollRef.current;
+    smoothScrollRef.current = THREE.MathUtils.lerp(
+      prevSmooth,
+      rawScroll,
+      1 - Math.exp(-dt * 4.2),
+    );
+    const s = smoothScrollRef.current;
+
+    // Gentle aerodynamic slipstream from active scrolling (bows twigs softly with scroll)
+    const scrollDelta = (s - prevSmooth) / Math.max(0.008, dt);
+    const targetSlip = THREE.MathUtils.clamp(scrollDelta * 1.4, -0.75, 0.75);
+    scrollSlipstreamRef.current = THREE.MathUtils.lerp(
+      scrollSlipstreamRef.current,
+      targetSlip,
+      1 - Math.exp(-dt * 3.5),
+    );
+
     // Silky smooth inertia — zero jerky snaps
     cursorTarget.current *= Math.exp(-dt * 1.6);
     windRef.current.cursorPush = THREE.MathUtils.lerp(
@@ -882,32 +904,79 @@ function SakuraBoughScene({
     );
     windRef.current.force = THREE.MathUtils.lerp(
       windRef.current.force,
-      sample.force,
+      sample.force + Math.abs(scrollSlipstreamRef.current) * 0.45,
       1 - Math.exp(-dt * 2.8),
     );
     windRef.current.gust = THREE.MathUtils.lerp(
       windRef.current.gust,
-      sample.gust,
+      Math.min(1, sample.gust + Math.abs(scrollSlipstreamRef.current) * 0.35),
       1 - Math.exp(-dt * 2.2),
     );
     windRef.current.flutter = sample.flutter;
 
-    const totalWind = windRef.current.force + windRef.current.cursorPush * 0.45;
+    const totalWind =
+      windRef.current.force +
+      windRef.current.cursorPush * 0.45 +
+      scrollSlipstreamRef.current * 0.55;
 
-    // Main bough glides smoothly in long, calm arcs
+    // Smoothstep 3D scroll keyframe choreography (Hero -> Mid-Scroll -> Deep -> Contact Mankai)
+    const smoothstep = (edge0: number, edge1: number, x: number) => {
+      const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    const p1 = smoothstep(0.0, 0.38, s); // Hero -> Research
+    const p2 = smoothstep(0.38, 0.74, s); // Research -> Stack
+    const p3 = smoothstep(0.74, 1.0, s); // Stack -> Contact Mankai
+
+    const scrollRotY =
+      THREE.MathUtils.lerp(0.0, -0.14, p1) +
+      THREE.MathUtils.lerp(0.0, 0.24, p2) +
+      THREE.MathUtils.lerp(0.0, -0.15, p3);
+    const scrollRotX =
+      THREE.MathUtils.lerp(0.0, 0.08, p1) +
+      THREE.MathUtils.lerp(0.0, -0.13, p2) +
+      THREE.MathUtils.lerp(0.0, 0.09, p3);
+    const scrollPosY =
+      0.25 +
+      THREE.MathUtils.lerp(0.0, 0.14, p1) +
+      THREE.MathUtils.lerp(0.0, -0.08, p2) +
+      THREE.MathUtils.lerp(0.0, -0.12, p3);
+    const scrollPosZ =
+      THREE.MathUtils.lerp(0.0, -0.22, p1) +
+      THREE.MathUtils.lerp(0.0, 0.34, p2) +
+      THREE.MathUtils.lerp(0.0, 0.28, p3);
+
+    // Main bough glides smoothly in 3D perspective + calm wind arcs while staying right-anchored
     if (rootRef.current) {
+      rootRef.current.position.y = scrollPosY + Math.sin(tSec * 0.45) * 0.025;
+      rootRef.current.position.z = scrollPosZ;
       rootRef.current.rotation.z = totalWind * 0.028;
-      rootRef.current.rotation.y = Math.sin(tSec * 0.28) * 0.02 + windRef.current.cursorPush * 0.02;
-      rootRef.current.rotation.x = Math.cos(tSec * 0.22) * 0.012;
+      rootRef.current.rotation.y =
+        scrollRotY + Math.sin(tSec * 0.28) * 0.02 + windRef.current.cursorPush * 0.02;
+      rootRef.current.rotation.x =
+        scrollRotX + Math.cos(tSec * 0.22) * 0.012 - scrollSlipstreamRef.current * 0.04;
     }
 
-    // Articulated sub-branches glide smoothly with natural phase lag (zero shaking)
+    // Warm rose rim backlight intensifies smoothly as visitor approaches dark plum Contact Mankai
+    if (rimLightRef.current) {
+      rimLightRef.current.intensity = THREE.MathUtils.lerp(
+        darkMode ? 3.8 : 2.5,
+        4.4,
+        p3,
+      );
+    }
+
+    // Articulated sub-branches glide smoothly with natural phase lag + scroll slipstream
     SUB_BRANCHES.forEach((b, idx) => {
       const grp = subRefs.current[idx];
       if (!grp) return;
       const slowWave = Math.sin(tSec * 0.72 + b.phase) * (0.014 + windRef.current.gust * 0.026);
       grp.rotation.z = (totalWind * 0.044 + slowWave) * b.flex;
-      grp.rotation.x = Math.cos(tSec * 0.55 + b.phase) * (0.01 + windRef.current.gust * 0.018) * b.flex;
+      grp.rotation.x =
+        (Math.cos(tSec * 0.55 + b.phase) * (0.01 + windRef.current.gust * 0.018) -
+          scrollSlipstreamRef.current * 0.055) *
+        b.flex;
     });
   });
 
@@ -918,6 +987,7 @@ function SakuraBoughScene({
       <directionalLight position={[4, 6, 7]} intensity={darkMode ? 2.1 : 2.3} color="#FFF1E7" />
       <directionalLight position={[-6, 3, 4]} intensity={darkMode ? 0.85 : 1.05} color="#E6EEFF" />
       <pointLight
+        ref={rimLightRef}
         position={[2.5, 2.2, -3.5]}
         intensity={darkMode ? 3.8 : 2.5}
         color="#FFB8D0"

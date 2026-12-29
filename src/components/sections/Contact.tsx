@@ -133,19 +133,21 @@ export function Contact() {
           </div>
         </div>
 
-        {/* 4-Column Hairline Directory */}
+        {/* 4-Column Hairline Directory (2x2 on tablet so emails/handles never wrap mid-word) */}
         <div className="mt-16 border-y border-ivory/15">
-          <StaggerGroup step={0.06} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
-            {CHANNELS.map((c) => (
+          <StaggerGroup step={0.06} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            {CHANNELS.map((c, idx) => (
               <StaggerItem
                 key={c.label}
-                className="border-b border-ivory/15 md:border-b-0 md:border-r md:last:border-r-0"
+                className={`border-b border-ivory/15 last:border-b-0 sm:odd:border-r lg:border-b-0 lg:border-r lg:last:border-r-0 ${
+                  idx >= 2 ? "sm:border-b-0" : ""
+                }`}
               >
                 <a
                   href={c.href}
                   target={c.href.startsWith("http") || c.href.endsWith(".pdf") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="group block cursor-pointer py-6 transition-colors duration-200 hover:bg-ivory/[0.04] md:px-6 md:first:pl-0"
+                  className="group block cursor-pointer py-6 transition-colors duration-200 hover:bg-ivory/[0.04] sm:px-6 sm:odd:pl-0 lg:px-6 lg:first:pl-0"
                 >
                   <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-blossom-300/90 transition-colors duration-200 group-hover:text-blossom-200">
                     {c.label}
